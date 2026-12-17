@@ -8,7 +8,7 @@ on:
 jobs:
   build-release:
     permissions:
-      contents: read
+      contents: write
     runs-on: windows-2025-vs2026
     steps:
     - name: Checkout repository
@@ -79,3 +79,19 @@ jobs:
           bin\Release64\plugins\*.dll
           bin\Release64\plugins\*.pdb
         retention-days: 30
+
+    - name: Upload Release Assets
+      if: github.event_name == 'release'
+      shell: pwsh
+      working-directory: ${{ github.workspace }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG: ${{ github.event.release.tag_name }}
+      run: |
+        $stage = Join-Path $env:RUNNER_TEMP 'SystemInformer-Release-x64'
+        $zip = Join-Path $env:RUNNER_TEMP 'SystemInformer-Release-x64.zip'
+        New-Item -ItemType Directory -Force -Path (Join-Path $stage 'plugins') | Out-Null
+        Copy-Item -Path 'bin\Release64\*.exe', 'bin\Release64\*.dll', 'bin\Release64\*.pdb' -Destination $stage
+        Copy-Item -Path 'bin\Release64\plugins\*.dll', 'bin\Release64\plugins\*.pdb' -Destination (Join-Path $stage 'plugins')
+        Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
+        gh release upload "$env:RELEASE_TAG" "$zip" --repo "$env:GITHUB_REPOSITORY" --clobber
