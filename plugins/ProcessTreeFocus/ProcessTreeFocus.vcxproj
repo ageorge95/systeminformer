@@ -27,7 +27,6 @@
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
-    <VCProjectVersion>17.0</VCProjectVersion>
     <ProjectGuid>{D4E8F1A2-B3C7-4D9E-8F2A-1B6C7D8E9F0A}</ProjectGuid>
     <RootNamespace>ProcessTreeFocus</RootNamespace>
     <Keyword>Win32Proj</Keyword>
@@ -64,17 +63,12 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
     <Import Project="..\Plugins.props" />
   </ImportGroup>
-  <PropertyGroup>
-    <SystemInformerRoot>..\..\</SystemInformerRoot>
-    <AdditionalIncludeDirectories>$(SystemInformerRoot)SystemInformer\include;$(SystemInformerRoot)phlib\include;$(SystemInformerRoot)SystemInformer\sdk;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-  </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="main.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ptfocus.h" />
     <ClInclude Include="resource.h" />
-    <ClInclude Include="trace.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="version.rc">

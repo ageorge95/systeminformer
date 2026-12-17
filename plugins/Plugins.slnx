@@ -17,6 +17,7 @@
     <Project Path="HardwareDevices/HardwareDevices.vcxproj" Id="5f0d72c4-8319-4b61-9e13-6084b680eb90" />
     <Project Path="NetworkTools/NetworkTools.vcxproj" Id="b5e0da09-ea01-4d5a-a9d6-5b22db0c306e" />
     <Project Path="OnlineChecks/OnlineChecks.vcxproj" Id="79d24223-1122-40a9-bc8f-46a2089fe089" />
+    <Project Path="ProcessTreeFocus/ProcessTreeFocus.vcxproj" Id="d4e8f1a2-b3c7-4d9e-8f2a-1b6c7d8e9f0a" />
     <Project Path="ToolStatus/ToolStatus.vcxproj" Id="60b43533-c75e-4741-9e19-c4d581bef51c" />
     <Project Path="Updater/Updater.vcxproj" Id="a0c1595c-fa3e-4b7a-936c-306bc6294c5e" />
     <Project Path="UserNotes/UserNotes.vcxproj" Id="7c38d0aa-572c-4d75-8e4e-d68af3c051af" />

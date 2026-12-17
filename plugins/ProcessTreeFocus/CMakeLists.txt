@@ -7,7 +7,6 @@
 set(HEADERS
     "ptfocus.h"
     "resource.h"
-    "trace.h"
 )
 source_group("Header Files" FILES ${HEADERS})
 
