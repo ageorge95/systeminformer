@@ -1,73 +1,15 @@
-name: 'continuous-integration'
+name: 'release-build'
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
-  push:
-    branches: ['master']
-  pull_request:
-    branches: ['master']
 
 jobs:
-  build:
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ['windows-2025-vs2026']
-    runs-on: ${{ matrix.os }}
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # 6.0.2
-
-    - name: NuGet Cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
-      with:
-        path: |
-          packages
-          ~\.nuget\packages
-        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.config', '**/*.csproj', '**/Directory.Packages.props', '**/packages.lock.json', '**/NuGet.Config', '**/global.json') }}
-        restore-keys: nuget-${{ runner.os }}-
-
-    - name: Nuget Restore
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: nuget restore .\packages.config -PackagesDirectory .\packages\
-
-    - name: BuildTools Cache
-      id: custombuildtool-cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
-      with:
-        path: tools/CustomBuildTool/bin/Release/**
-        key: custombuildtool-${{ runner.os }}-${{ hashFiles('tools/CustomBuildTool/**', '!tools/CustomBuildTool/bin/**') }}
-        restore-keys: custombuildtool-${{ runner.os }}-
-
-    - name: BuildThirdParty Cache
-      id: thirdparty-cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
-      with:
-        path: tools/thirdparty/**
-        key: thirdparty-${{ runner.os }}-${{ hashFiles('tools/thirdparty/**', '!tools/thirdparty/bin/**') }}
-        restore-keys: thirdparty-${{ runner.os }}-
-
-    - name: Build Tools
-      if: steps.custombuildtool-cache.outputs.cache-hit != 'true' || steps.thirdparty-cache.outputs.cache-hit != 'true'
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: build\build_init.cmd
-
-    - name: Build Solution
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: build\build_debug.cmd
-
   build-release:
     permissions:
       contents: read
-    strategy:
-      matrix:
-        os: ['windows-2025-vs2026']
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-2025-vs2026
     steps:
     - name: Checkout repository
       uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # 6.0.2
@@ -108,95 +50,19 @@ jobs:
       working-directory: ${{github.workspace}}
       run: build\build_init.cmd
 
-    - name: Build Solution
+    - name: Build Solution (Release x64)
       shell: cmd
       working-directory: ${{github.workspace}}
       run: build\build_release.cmd
 
-  build-driver:
-    permissions:
-      contents: read
-    strategy:
-      matrix:
-        os: ['windows-2025-vs2026']
-    runs-on: ${{ matrix.os }}
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # 6.0.2
-
-    - name: NuGet Cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
+    - name: Upload Artifacts
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e927c888a93d9b2475 # 4.6.0
       with:
+        name: SystemInformer-Release-x64
         path: |
-          packages
-          ~\.nuget\packages
-        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.config', '**/*.csproj', '**/Directory.Packages.props', '**/packages.lock.json', '**/NuGet.Config', '**/global.json') }}
-        restore-keys: nuget-${{ runner.os }}-
-
-    - name: Nuget Restore
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: nuget restore .\packages.config -PackagesDirectory .\packages\
-
-    - name: BuildTools Cache
-      id: custombuildtool-cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
-      with:
-        path: tools/CustomBuildTool/bin/Release/**
-        key: custombuildtool-${{ runner.os }}-${{ hashFiles('tools/CustomBuildTool/**', '!tools/CustomBuildTool/bin/**') }}
-        restore-keys: custombuildtool-${{ runner.os }}-
-
-    - name: Build Tools
-      if: steps.custombuildtool-cache.outputs.cache-hit != 'true'
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: build\build_tools.cmd
-
-    - name: Build Driver
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: build\build_zdriver.cmd prefast
-
-  build-driver-release:
-    permissions:
-      contents: read
-    strategy:
-      matrix:
-        os: ['windows-2025-vs2026']
-    runs-on: ${{ matrix.os }}
-    steps:
-    - name: Checkout repository
-      uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # 6.0.2
-
-    - name: NuGet Cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
-      with:
-        path: |
-          packages
-          ~\.nuget\packages
-        key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.config', '**/*.csproj', '**/Directory.Packages.props', '**/packages.lock.json', '**/NuGet.Config', '**/global.json') }}
-        restore-keys: nuget-${{ runner.os }}-
-
-    - name: Nuget Restore
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: nuget restore .\packages.config -PackagesDirectory .\packages\
-
-    - name: BuildTools Cache
-      id: custombuildtool-cache
-      uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # 5.0.5
-      with:
-        path: tools/CustomBuildTool/bin/Release/**
-        key: custombuildtool-${{ runner.os }}-${{ hashFiles('tools/CustomBuildTool/**', '!tools/CustomBuildTool/bin/**') }}
-        restore-keys: custombuildtool-${{ runner.os }}-
-
-    - name: Build Tools
-      if: steps.custombuildtool-cache.outputs.cache-hit != 'true'
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: build\build_tools.cmd
-
-    - name: Build Driver
-      shell: cmd
-      working-directory: ${{github.workspace}}
-      run: build\build_zdriver.cmd release
+          bin\Release64\*.exe
+          bin\Release64\*.dll
+          bin\Release64\*.pdb
+          bin\Release64\plugins\*.dll
+          bin\Release64\plugins\*.pdb
+        retention-days: 30
