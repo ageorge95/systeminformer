@@ -30,7 +30,7 @@
 #endif
 
 #ifndef PHAPP_VERSION_COMMITHASH
-#define PHAPP_VERSION_COMMITHASH "patch-1"
+#define PHAPP_VERSION_COMMITHASH "patch-2"
 #endif
 
 #define DO_MAKE_STR(x) #x
